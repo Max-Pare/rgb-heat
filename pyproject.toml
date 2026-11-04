@@ -1,0 +1,6 @@
+[project]
+name = "led-heat"
+version = "0.1.0"
+description = "Fade case LEDs between cool and warm colors following CPU temperature, via the OpenRGB SDK"
+requires-python = ">=3.11"
+dependencies = ["openrgb-python>=0.3"]

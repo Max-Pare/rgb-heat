@@ -1,0 +1,12 @@
+[Unit]
+Description=Fade case LEDs with CPU temperature via OpenRGB
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/path/to/rgb-heat/.venv/bin/python /path/to/rgb-heat/led_heat.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
