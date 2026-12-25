@@ -55,6 +55,21 @@ def parse_zone_size(text):
         raise argparse.ArgumentTypeError(f"expected ZONE=COUNT, got {text!r}") from None
 
 
+def parse_brightness(text):
+    """'40' or '40%' -> 0.4"""
+    try:
+        percent = float(text.removesuffix("%"))
+    except ValueError:
+        percent = -1
+    if not 0 <= percent <= 100:
+        raise argparse.ArgumentTypeError(f"expected a percentage from 0 to 100, got {text!r}")
+    return percent / 100
+
+
+def dim(color, brightness):
+    return tuple(round(c * brightness) for c in color)
+
+
 def mix_hsv(a, b, f):
     """Blend two RGB colors in HSV, the short way round the hue circle, so the fade stays saturated."""
     h0, s0, v0 = colorsys.rgb_to_hsv(*(c / 255 for c in a))
@@ -163,6 +178,8 @@ def main():
     parser.add_argument("--sensor", default="Tctl", help="hwmon temperature label (default: %(default)s)")
     parser.add_argument("--stop", type=parse_stop, action="append",
                         help="gradient stop TEMP:RRGGBB, repeatable (default: 45:0050ff 85:ff2000)")
+    parser.add_argument("--brightness", type=parse_brightness, default="100", metavar="PERCENT",
+                        help="scale all colors to this brightness, 0-100 (default: %(default)s)")
     parser.add_argument("--device", action="append",
                         help="device name substring, repeatable (default: all motherboards)")
     parser.add_argument("--zone", action="append", help="zone name to color, repeatable (default: all zones)")
@@ -176,6 +193,8 @@ def main():
     parser.add_argument("-v", "--verbose", action="store_true", help="log every color change")
     args = parser.parse_args()
     args.stop = sorted(args.stop or [parse_stop("45:0050ff"), parse_stop("85:ff2000")])
+    # Dimming the stops dims the whole gradient, since the HSV blend is linear in value
+    args.stop = [(temp, dim(color, args.brightness)) for temp, color in args.stop]
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
     sensor = find_sensor(args.chip, args.sensor)

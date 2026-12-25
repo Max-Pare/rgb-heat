@@ -30,6 +30,7 @@ at 85°C, reading `k10temp`/`Tctl` (AMD CPUs).
 | Option | Purpose |
 |---|---|
 | `--stop TEMP:RRGGBB` | Gradient stop, repeatable. Replaces the default gradient |
+| `--brightness PERCENT` | Scale all colors to this brightness, 0-100, default 100 |
 | `--device NAME` | Device name substring, repeatable |
 | `--zone NAME` | Only color this zone, repeatable |
 | `--zone-size ZONE=COUNT` | Set the LED count of an addressable zone, e.g. `JRAINBOW1=30` |
